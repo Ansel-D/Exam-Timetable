@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Timetable 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–bg: #0e0f14;
+–surface: #16181f;
+–border: #252730;
+–accent: #c8f135;
+–accent2: #5be4f0;
+–text: #e8eaf0;
+–muted: #6b6f80;
+–physics: #ff6b6b;
+–maths: #5be4f0;
+–fm: #c77dff;
+–cs: #c8f135;
+}
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Instrument Sans’, sans-serif;
+min-height: 100vh;
+padding: 48px 24px;
+overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+max-width: 860px;
+margin: 0 auto;
+position: relative;
+z-index: 1;
+}
+
+header {
+margin-bottom: 52px;
+animation: fadeUp 0.6s ease both;
+}
+
+.label {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 12px;
+}
+
+h1 {
+font-family: ‘DM Serif Display’, serif;
+font-size: clamp(36px, 6vw, 64px);
+line-height: 1;
+color: var(–text);
+margin-bottom: 8px;
+}
+
+h1 em {
+font-style: italic;
+color: var(–accent);
+}
+
+.subtitle {
+color: var(–muted);
+font-size: 14px;
+margin-top: 16px;
+display: flex;
+gap: 24px;
+flex-wrap: wrap;
+}
+
+.subtitle span {
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.dot {
+width: 8px;
+height: 8px;
+border-radius: 50%;
+display: inline-block;
+}
+
+/* Countdown strip */
+.countdown-strip {
+display: flex;
+gap: 12px;
+margin-bottom: 40px;
+flex-wrap: wrap;
+animation: fadeUp 0.6s 0.1s ease both;
+}
+
+.countdown-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 14px 20px;
+flex: 1;
+min-width: 140px;
+position: relative;
+overflow: hidden;
+}
+
+.countdown-card::after {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+}
+
+.countdown-card.next::after { background: var(–accent); }
+.countdown-card .days {
+font-family: ‘DM Serif Display’, serif;
+font-size: 32px;
+line-height: 1;
+color: var(–accent);
+}
+.countdown-card .cd-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(–muted);
+margin-top: 4px;
+}
+.countdown-card .cd-name {
+font-size: 12px;
+color: var(–text);
+margin-top: 6px;
+font-weight: 500;
+}
+
+/* Table */
+.table-wrap {
+animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.exam-row {
+display: grid;
+grid-template-columns: 1fr auto auto auto;
+gap: 0;
+border: 1px solid var(–border);
+border-bottom: none;
+background: var(–surface);
+transition: background 0.2s, transform 0.2s;
+cursor: default;
+position: relative;
+overflow: hidden;
+}
+
+.exam-row:first-child { border-radius: 12px 12px 0 0; }
+.exam-row:last-child { border-bottom: 1px solid var(–border); border-radius: 0 0 12px 12px; }
+.exam-row:only-child { border-radius: 12px; }
+
+.exam-row::before {
+content: ‘’;
+position: absolute;
+left: 0; top: 0; bottom: 0;
+width: 3px;
+}
+
+.exam-row.physics::before { background: var(–physics); }
+.exam-row.maths::before { background: var(–maths); }
+.exam-row.fm::before { background: var(–fm); }
+.exam-row.cs::before { background: var(–cs); }
+
+.exam-row:hover {
+background: #1c1e28;
+transform: translateX(2px);
+}
+
+.exam-row.header-row {
+background: transparent;
+border-color: transparent;
+margin-bottom: 6px;
+pointer-events: none;
+}
+
+.exam-row.header-row:hover { transform: none; }
+
+.cell {
+padding: 18px 20px 18px 28px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+
+.cell.date-cell {
+padding: 18px 24px;
+text-align: center;
+align-items: center;
+border-left: 1px solid var(–border);
+min-width: 120px;
+}
+
+.cell.time-cell, .cell.dur-cell {
+padding: 18px 20px;
+text-align: center;
+align-items: center;
+border-left: 1px solid var(–border);
+min-width: 80px;
+}
+
+.header-row .cell {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–muted);
+padding-top: 0;
+padding-bottom: 8px;
+}
+
+.exam-name {
+font-weight: 500;
+font-size: 14px;
+color: var(–text);
+}
+
+.exam-paper {
+font-size: 12px;
+color: var(–muted);
+margin-top: 3px;
+font-family: ‘DM Mono’, monospace;
+}
+
+.subject-tag {
+display: inline-block;
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+padding: 2px 7px;
+border-radius: 4px;
+margin-bottom: 5px;
+font-weight: 500;
+}
+
+.tag-physics { background: rgba(255,107,107,0.15); color: var(–physics); }
+.tag-maths   { background: rgba(91,228,240,0.12); color: var(–maths); }
+.tag-fm      { background: rgba(199,125,255,0.12); color: var(–fm); }
+.tag-cs      { background: rgba(200,241,53,0.12); color: var(–cs); }
+
+.date-num {
+font-family: ‘DM Serif Display’, serif;
+font-size: 26px;
+line-height: 1;
+color: var(–text);
+}
+
+.date-monthday {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–muted);
+margin-top: 3px;
+}
+
+.time-val {
+font-family: ‘DM Mono’, monospace;
+font-size: 14px;
+color: var(–text);
+}
+
+.dur-val {
+font-family: ‘DM Mono’, monospace;
+font-size: 14px;
+color: var(–muted);
+}
+
+.dur-val span {
+font-size: 10px;
+display: block;
+margin-top: 2px;
+}
+
+/* TODAY / NEXT badges */
+.badge {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+padding: 2px 7px;
+border-radius: 20px;
+margin-top: 5px;
+display: inline-block;
+}
+
+.badge-next { background: rgba(200,241,53,0.15); color: var(–accent); border: 1px solid rgba(200,241,53,0.3); }
+
+/* Section dividers */
+.section-divider {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.16em;
+text-transform: uppercase;
+color: var(–muted);
+padding: 20px 0 8px;
+display: flex;
+align-items: center;
+gap: 12px;
+animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.section-divider::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: var(–border);
+}
+
+/* ── Revision Tracker ── */
+.revision-section {
+margin-top: 48px;
+animation: fadeUp 0.6s 0.3s ease both;
+}
+
+.rev-header {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.rev-header h2 {
+font-family: ‘DM Serif Display’, serif;
+font-size: 28px;
+color: var(–text);
+line-height: 1;
+}
+
+.rev-header h2 em { font-style: italic; color: var(–accent); }
+
+.rev-stats {
+display: flex;
+gap: 20px;
+flex-wrap: wrap;
+}
+
+.rev-stat {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 0.08em;
+}
+
+.rev-stat strong {
+display: block;
+font-size: 20px;
+color: var(–accent);
+font-family: ‘DM Serif Display’, serif;
+font-weight: normal;
+letter-spacing: 0;
+margin-bottom: 2px;
+}
+
+/* Progress bar */
+.overall-progress {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 16px 20px;
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+gap: 16px;
+}
+
+.progress-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(–muted);
+white-space: nowrap;
+min-width: 110px;
+}
+
+.progress-bar-wrap {
+flex: 1;
+height: 6px;
+background: var(–border);
+border-radius: 99px;
+overflow: hidden;
+}
+
+.progress-bar-fill {
+height: 100%;
+border-radius: 99px;
+background: linear-gradient(90deg, var(–accent), var(–accent2));
+transition: width 0.6s ease;
+}
+
+.progress-pct {
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+color: var(–accent);
+min-width: 36px;
+text-align: right;
+}
+
+/* Week groups */
+.week-group {
+margin-bottom: 12px;
+}
+
+.week-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 8px;
+padding-left: 2px;
+}
+
+.day-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+gap: 8px;
+}
+
+.day-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 14px 16px;
+cursor: pointer;
+transition: background 0.15s, border-color 0.15s, transform 0.15s;
+position: relative;
+overflow: hidden;
+user-select: none;
+}
+
+.day-card::before {
+content: ‘’;
+position: absolute;
+left: 0; top: 0; bottom: 0;
+width: 3px;
+background: var(–border);
+transition: background 0.2s;
+}
+
+.day-card.done {
+border-color: rgba(200,241,53,0.25);
+background: rgba(200,241,53,0.04);
+}
+
+.day-card.done::before { background: var(–accent); }
+
+.day-card.exam-day {
+border-color: rgba(255,107,107,0.25);
+cursor: default;
+opacity: 0.7;
+}
+
+.day-card.exam-day::before { background: #ff6b6b; }
+
+.day-card.today { border-color: rgba(91,228,240,0.4); }
+.day-card.today::before { background: var(–accent2); }
+
+.day-card:not(.exam-day):not(.done):hover {
+background: #1c1e28;
+border-color: rgba(200,241,53,0.15);
+transform: translateY(-1px);
+}
+
+.day-card.done:hover { transform: translateY(-1px); }
+
+.dc-top {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 8px;
+}
+
+.dc-date {
+font-family: ‘DM Serif Display’, serif;
+font-size: 22px;
+line-height: 1;
+color: var(–text);
+}
+
+.dc-weekday {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–muted);
+margin-top: 3px;
+}
+
+.dc-check {
+width: 22px;
+height: 22px;
+border-radius: 50%;
+border: 1.5px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+flex-shrink: 0;
+}
+
+.day-card.done .dc-check {
+background: var(–accent);
+border-color: var(–accent);
+}
+
+.dc-check svg { display: none; }
+.day-card.done .dc-check svg { display: block; }
+
+.dc-target {
+font-family: ‘DM Mono’, monospace;
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 0.06em;
+}
+
+.dc-target.fulfilled { color: var(–accent); }
+
+.dc-exam-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: #ff6b6b;
+margin-top: 4px;
+}
+
+.today-pill {
+display: inline-block;
+font-family: ‘DM Mono’, monospace;
+font-size: 8px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+background: rgba(91,228,240,0.12);
+color: var(–accent2);
+border: 1px solid rgba(91,228,240,0.25);
+border-radius: 20px;
+padding: 1px 6px;
+margin-bottom: 4px;
+}
+
+.dc-subjects-wrap {
+margin-top: 10px;
+display: flex;
+flex-direction: column;
+gap: 0;
+}
+
+.dc-subject {
+padding: 8px 0 6px;
+}
+
+.dc-subj-divider {
+height: 1px;
+background: var(–border);
+margin: 2px 0;
+}
+
+.dc-activities {
+display: flex;
+flex-direction: column;
+gap: 4px;
+margin-top: 5px;
+}
+
+.dc-act {
+display: flex;
+align-items: flex-start;
+gap: 6px;
+font-size: 11px;
+color: var(–muted);
+line-height: 1.4;
+}
+
+.dc-act span {
+flex: 1;
+}
+
+.day-card.done .dc-act { color: rgba(200,241,53,0.5); }
+.day-card.done .dc-act span { text-decoration: line-through; }
+
+/* Wider cards for the subject+activity content */
+.day-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+gap: 10px;
+}
+
+footer {
+margin-top: 32px;
+padding-top: 24px;
+border-top: 1px solid var(–border);
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 12px;
+animation: fadeUp 0.6s 0.4s ease both;
+}
+
+.footer-note {
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 0.06em;
+}
+
+.footer-total {
+font-family: ‘DM Serif Display’, serif;
+font-size: 20px;
+color: var(–text);
+}
+
+.footer-total span { color: var(–accent); }
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(16px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+.exam-row { animation: fadeUp 0.5s ease both; }
+.exam-row:nth-child(1) { animation-delay: 0.15s; }
+.exam-row:nth-child(2) { animation-delay: 0.20s; }
+.exam-row:nth-child(3) { animation-delay: 0.25s; }
+.exam-row:nth-child(4) { animation-delay: 0.30s; }
+.exam-row:nth-child(5) { animation-delay: 0.35s; }
+.exam-row:nth-child(6) { animation-delay: 0.40s; }
+.exam-row:nth-child(7) { animation-delay: 0.45s; }
+
+@media (max-width: 600px) {
+.cell.time-cell, .cell.dur-cell { min-width: 60px; padding: 12px 10px; }
+.cell.date-cell { min-width: 80px; padding: 12px 10px; }
+.cell { padding: 14px 14px 14px 20px; }
+.date-num { font-size: 20px; }
+.countdown-strip { gap: 8px; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <p class="label">// Y12 · Summer 2026</p>
+    <h1>Exam <em>Timetable</em></h1>
+    <div class="subtitle">
+      <span><span class="dot" style="background:var(--physics)"></span>Physics</span>
+      <span><span class="dot" style="background:var(--maths)"></span>Maths</span>
+      <span><span class="dot" style="background:var(--fm)"></span>Further Maths</span>
+      <span><span class="dot" style="background:var(--cs)"></span>Computer Science</span>
+    </div>
+  </header>
+
+  <div class="countdown-strip" id="countdowns"></div>
+
+  <div class="section-divider">April</div>
+
+  <div class="table-wrap">
+
+```
+<div class="exam-row header-row">
+  <div class="cell">Exam</div>
+  <div class="cell date-cell">Date</div>
+  <div class="cell time-cell">Time</div>
+  <div class="cell dur-cell">Mins</div>
+</div>
+
+<!-- April exams -->
+<div class="exam-row physics" id="row-0">
+  <div class="cell">
+    <span class="subject-tag tag-physics">Physics</span>
+    <span class="exam-name">Paper 1: Modelling Physics</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">27</span>
+    <span class="date-monthday">Apr · Mon</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">09:00</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+
+<div class="exam-row fm" id="row-1">
+  <div class="cell">
+    <span class="subject-tag tag-fm">Further Maths</span>
+    <span class="exam-name">P1 — Further Core</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">29</span>
+    <span class="date-monthday">Apr · Wed</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">09:00</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+
+<div class="exam-row maths" id="row-2">
+  <div class="cell">
+    <span class="subject-tag tag-maths">Maths</span>
+    <span class="exam-name">Pure &amp; Mechanics</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">30</span>
+    <span class="date-monthday">Apr · Thu</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">13:00</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+```
+
+  </div>
+
+  <div class="section-divider">May</div>
+
+  <div class="table-wrap">
+
+```
+<div class="exam-row header-row">
+  <div class="cell">Exam</div>
+  <div class="cell date-cell">Date</div>
+  <div class="cell time-cell">Time</div>
+  <div class="cell dur-cell">Mins</div>
+</div>
+
+<div class="exam-row cs" id="row-3">
+  <div class="cell">
+    <span class="subject-tag tag-cs">Computer Science</span>
+    <span class="exam-name">AS Computer Science 7516/2</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">01</span>
+    <span class="date-monthday">May · Fri</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">13:15</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+
+<div class="exam-row fm" id="row-4">
+  <div class="cell">
+    <span class="subject-tag tag-fm">Further Maths</span>
+    <span class="exam-name">Further Mechanics &amp; Statistics</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">05</span>
+    <span class="date-monthday">May · Tue</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">13:15</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+
+<div class="exam-row physics" id="row-5">
+  <div class="cell">
+    <span class="subject-tag tag-physics">Physics</span>
+    <span class="exam-name">Paper 2: Exploring Physics</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">06</span>
+    <span class="date-monthday">May · Wed</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">09:00</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+
+<div class="exam-row maths" id="row-6">
+  <div class="cell">
+    <span class="subject-tag tag-maths">Maths</span>
+    <span class="exam-name">Paper 2: Pure &amp; Statistics</span>
+    <span class="exam-paper">AQA · Y12</span>
+  </div>
+  <div class="cell date-cell">
+    <span class="date-num">07</span>
+    <span class="date-monthday">May · Thu</span>
+  </div>
+  <div class="cell time-cell"><span class="time-val">09:00</span></div>
+  <div class="cell dur-cell"><span class="dur-val">90<span>mins</span></span></div>
+</div>
+```
+
+  </div>
+
+  <!-- ── Revision Tracker ── -->
+
+  <div class="revision-section">
+    <div class="section-divider" style="margin-top:0">Revision Planner</div>
+
+```
+<div class="rev-header">
+  <div>
+    <h2>Daily <em>Revision</em></h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px">2 hrs/day · smart-scheduled by upcoming exams · click a day to mark done</p>
+  </div>
+  <div class="rev-stats">
+    <div class="rev-stat"><strong id="stat-done">0</strong>days done</div>
+    <div class="rev-stat"><strong id="stat-hours">0h</strong>total hrs</div>
+    <div class="rev-stat"><strong id="stat-left">0</strong>days left</div>
+  </div>
+</div>
+
+<div class="overall-progress">
+  <span class="progress-label">// Overall progress</span>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+  </div>
+  <span class="progress-pct" id="prog-pct">0%</span>
+</div>
+
+<div id="revision-grid"></div>
+```
+
+  </div>
+
+  <footer>
+    <div>
+      <p class="footer-note">// All exams 90 minutes · AQA</p>
+      <p class="footer-note" id="days-note"></p>
+    </div>
+    <div class="footer-total"><span>7</span> exams total</div>
+  </footer>
+
+</div>
+
+<script>
+  // ── Exam data ──
+  const exams = [
+    { date: new Date(2026,3,27,9,0),   label: 'Physics P1',       color: '#ff6b6b', key: '2026-04-27' },
+    { date: new Date(2026,3,29,9,0),   label: 'Further Maths P1', color: '#c77dff', key: '2026-04-29' },
+    { date: new Date(2026,3,30,13,0),  label: 'Maths P1',         color: '#5be4f0', key: '2026-04-30' },
+    { date: new Date(2026,4,1,13,15),  label: 'Computer Science',  color: '#c8f135', key: '2026-05-01' },
+    { date: new Date(2026,4,5,13,15),  label: 'Further Maths P2', color: '#c77dff', key: '2026-05-05' },
+    { date: new Date(2026,4,6,9,0),    label: 'Physics P2',       color: '#ff6b6b', key: '2026-05-06' },
+    { date: new Date(2026,4,7,9,0),    label: 'Maths P2',         color: '#5be4f0', key: '2026-05-07' },
+  ];
+
+  // ── Subject revision activities (tailored from school revision docs) ──
+  // Each entry is a specific, actionable task. Activities rotate day-to-day.
+  const revisionMethods = {
+
+    // OCR Physics A — Paper 1: Mod 1-3 | Paper 2: Mod 1-2 & 4
+    physics: [
+      // Paper 1 topics
+      { icon:'🔬', text:'P1 · Mod 3: Flashcards — Ch3 Motion equations & SUVAT' },
+      { icon:'🧮', text:'P1 · Mod 3: Timed SUVAT calculation drills (Ch3)' },
+      { icon:'📐', text:'P1 · Mod 3: Forces & Newton\'s Laws — draw free-body diagrams (Ch4)' },
+      { icon:'✏️', text:'P1 · Mod 3: Work, energy & power — practice equation problems (Ch5)' },
+      { icon:'📝', text:'P1 · Mod 3: Materials — stress/strain, Young modulus questions (Ch6)' },
+      { icon:'🔁', text:'P1 · Mod 3: Flashcards — Ch7 Newton\'s Laws & momentum definitions' },
+      // Paper 2 topics
+      { icon:'⚡', text:'P2 · Mod 4: Circuit diagrams & Kirchhoff\'s Laws practice (Ch8)' },
+      { icon:'🌊', text:'P2 · Mod 4: Wave properties — superposition & standing waves (Ch9)' },
+      { icon:'📡', text:'P2 · Mod 4: EM spectrum & refraction diagram practice (Ch10)' },
+      { icon:'🔭', text:'P2 · Mod 4: Quantum physics — photoelectric effect flashcards (Ch11)' },
+      { icon:'🎥', text:'P2 · Mod 4: Watch A Level Physics Online videos (alevelphysicsonline.com)' },
+      // Shared skills
+      { icon:'📖', text:'Mod 1 & 2: Spec checklist — tick off practical skills & SI units' },
+      { icon:'📝', text:'Mod 1 & 2: Past paper — 6-mark extended response question (bullet points)' },
+      { icon:'🖥️', text:'Multiple choice drill on examsmasher.com (leave till end of session)' },
+      { icon:'🔍', text:'Physics & Maths Tutor: topic question bank — pick your weakest chapter' },
+      { icon:'📋', text:'ZigZag revision grid for one topic (access via Google Classroom)' },
+    ],
+
+    // AQA Maths — Paper 1: Pure & Mechanics | Paper 2: Pure & Statistics
+    maths: [
+      // Pure
+      { icon:'✏️', text:'Pure: Differentiation — tangents, normals & stationary points (D1/D2)' },
+      { icon:'∫',  text:'Pure: Integration — area under curve & equations of curves (I1/I2)' },
+      { icon:'📐', text:'Pure: Coordinate geometry — straight lines & circles (C1/C2)' },
+      { icon:'🔁', text:'Pure: Flashcards — trig identities, sine/cosine rule (T1/T2/T3)' },
+      { icon:'🧮', text:'Pure: Binomial expansion practice questions (B1)' },
+      { icon:'📝', text:'Pure: Exponentials & logs — sketch graphs & solve equations (L1/L2/L3)' },
+      { icon:'✏️', text:'Pure: Factor theorem & polynomial division questions (P2)' },
+      { icon:'🔁', text:'Pure: Flashcards — surds, indices rules & proof (S1/S2)' },
+      // Mechanics
+      { icon:'🚀', text:'Mechanics: SUVAT problems — horizontal & vertical (K3)' },
+      { icon:'⚖️', text:'Mechanics: Force diagrams — connected particles & pulleys (F1/F2/F3)' },
+      { icon:'📈', text:'Mechanics: Variable acceleration using calculus (V1)' },
+      // Statistics
+      { icon:'📊', text:'Stats: Binomial distribution & hypothesis testing (B1/H1/H2)' },
+      { icon:'🎲', text:'Stats: Probability — Venn diagrams, tree diagrams (P1/P2)' },
+      { icon:'📉', text:'Stats: Correlation & regression — bivariate data (D3)' },
+      // Past papers
+      { icon:'📝', text:'AQA Unit Test: pick one weak Pure topic from your RAG list' },
+      { icon:'📋', text:'AS past paper: complete one paper section, mark & note gaps' },
+    ],
+
+    // AQA Further Maths — P1: Further Core | P3: Further Mechanics & Further Statistics
+    fm: [
+      // Further Core
+      { icon:'🔢', text:'Core: Complex numbers — Argand diagram & modulus-argument (C1/C2/G1)' },
+      { icon:'🧩', text:'Core: Matrices — transformations, determinants & inverses (M1–M4)' },
+      { icon:'📐', text:'Core: Vectors — scalar product & equation of a line (V1/V2)' },
+      { icon:'🌀', text:'Core: Roots of polynomials — roots & coefficients (R1/R2)' },
+      { icon:'📈', text:'Core: Conics & rational functions — sketch hyperbola/parabola (CS1/RF1)' },
+      { icon:'∑',  text:'Core: Series — summing series & method of differences (S1)' },
+      { icon:'✏️', text:'Core: Proof by induction — practice full written proofs (S2)' },
+      { icon:'🔁', text:'Core: Flashcards — Maclaurin series & hyperbolic functions (S3/H1)' },
+      { icon:'🌐', text:'Core: Polar coordinates — sketch polar curves (P1)' },
+      // Further Mechanics
+      { icon:'💥', text:'Mech: Impulse & momentum — Newton\'s experimental law (I1/I2)' },
+      { icon:'⚡', text:'Mech: Work, energy & power problems (E1/E2)' },
+      { icon:'🔄', text:'Mech: Circular motion — constant speed problems (C1)' },
+      { icon:'🪢', text:'Mech: Elastic strings & Hooke\'s law (H1/H2)' },
+      // Further Statistics
+      { icon:'📊', text:'Stats: Discrete random variables — mean & variance (D1/D2)' },
+      { icon:'🎲', text:'Stats: Poisson & continuous random variables (H1/C1/C2)' },
+      { icon:'📝', text:'AQA FM Unit Test: pick one topic from Core RAG list' },
+    ],
+
+    // AQA AS Computer Science 7516/2 — skeleton done, focus on theory & programming
+    cs: [
+      // Programming & algorithms (no skeleton needed)
+      { icon:'✏️', text:'Write pseudocode for bubble sort, merge sort & binary search' },
+      { icon:'🧮', text:'Trace through an algorithm by hand — check outputs step by step' },
+      { icon:'💡', text:'Big-O notation — classify time complexity of key algorithms' },
+      // Data structures
+      { icon:'🔁', text:'Flashcards — stacks, queues, linked lists: operations & use cases' },
+      { icon:'🌲', text:'Draw & traverse binary trees (in-order, pre-order, post-order)' },
+      { icon:'🗂️', text:'Hash tables — explain collision handling & hashing functions' },
+      // Theory
+      { icon:'📖', text:'Boolean logic — simplify expressions & draw logic gate diagrams' },
+      { icon:'🔢', text:'Number systems — binary/hex conversion & two\'s complement drills' },
+      { icon:'🌐', text:'Networking — OSI model, TCP/IP, packet switching flashcards' },
+      { icon:'💾', text:'Computer architecture — von Neumann, fetch-decode-execute cycle' },
+      { icon:'🔐', text:'Security & ethics — encryption types, cyber threats, legislation' },
+      // Past paper
+      { icon:'📝', text:'Past paper Section A — theory questions (data, systems, architecture)' },
+      { icon:'📝', text:'Past paper Section B — programming questions (no skeleton focus)' },
+      { icon:'📋', text:'Spec checklist — tick off any theory topics not yet reviewed' },
+    ],
+  };
+
+  // ── Smart daily subject scheduler ──
+  // Pre-compute a schedule across all revision days so every subject
+  // gets fair coverage, with weighting shifting toward imminent exams.
+  //
+  // Strategy:
+  //   1. Build the full list of revision days (today → last exam, skip exam days).
+  //   2. Divide the period into phases based on exam dates.
+  //   3. In each phase, rotate subjects so all pending exams get airtime,
+  //      but the most imminent gets ~50% of slots and the rest share the remainder.
+  //   4. Always assign 2 subjects per day (primary + secondary).
+
+  function buildSchedule(revisionDays) {
+    // revisionDays: array of Date objects (non-exam days only)
+    const schedule = {}; // dateKey -> [subj1, subj2]
+
+    // Phases: each exam creates a phase from the previous exam (or today) up to its date
+    const phases = [];
+    let phaseStart = 0;
+
+    // Unique ordered exam dates
+    const orderedExams = [...exams].sort((a,b) => a.date - b.date);
+
+    orderedExams.forEach((exam, ei) => {
+      // Days in revisionDays that fall before this exam
+      const phaseDays = revisionDays.filter(d => d < exam.date && !schedule[dateKey(d)]);
+      if (phaseDays.length === 0) return;
+
+      const primary = examSubject(exam.label);
+      // Secondary subjects: other pending exams after this one, ordered by date
+      const secondaryExams = orderedExams.slice(ei + 1);
+      const secondarySubjs = [...new Set(secondaryExams.map(e => examSubject(e.label)))].filter(s => s !== primary);
+
+      // Build a rotation: primary gets every other slot, secondary subjects share the rest
+      // Pattern repeats across the phase days
+      // e.g. 4 subjects: [primary, sec1, primary, sec2, primary, sec1, ...]
+      const rotation = [];
+      const secondaryPool = secondarySubjs.length > 0 ? secondarySubjs : [primary];
+      let si = 0;
+      // Build a 6-slot rotation pattern
+      for (let i = 0; i < 6; i++) {
+        if (i % 2 === 0) rotation.push(primary);
+        else { rotation.push(secondaryPool[si % secondaryPool.length]); si++; }
+      }
+
+      // Also build secondary rotation (the 2nd subject shown on each card)
+      // It's always different from the primary for that day
+      const secRotation = [];
+      let sri = 0;
+      for (let i = 0; i < 6; i++) {
+        if (i % 2 === 0) { secRotation.push(secondaryPool[sri % secondaryPool.length]); sri++; }
+        else secRotation.push(primary);
+      }
+
+      phaseDays.forEach((d, di) => {
+        const subj1 = rotation[di % rotation.length];
+        const subj2 = secRotation[di % secRotation.length];
+        schedule[dateKey(d)] = [subj1, subj2 === subj1 ? (secondaryPool[0] || subj1) : subj2];
+      });
+    });
+
+    return schedule;
+  }
+
+  // Pre-built schedule (computed once)
+  let _schedule = null;
+
+  function getSchedule(revisionDays) {
+    if (!_schedule) _schedule = buildSchedule(revisionDays);
+    return _schedule;
+  }
+
+  function getSubjectsForDay(dayDate, revisionDays) {
+    const sched = getSchedule(revisionDays);
+    const key = dateKey(dayDate);
+    const subjs = sched[key];
+    if (!subjs) return [];
+
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const dayMs = dayDate.getTime();
+
+    return subjs.map(subj => {
+      // Find the next upcoming exam for this subject
+      const nextForSubj = exams
+        .filter(e => examSubject(e.label) === subj && e.date.getTime() > dayMs)
+        .sort((a,b) => a.date - b.date)[0];
+      return {
+        subj,
+        meta: nextForSubj || null,
+        activities: pickActivities(subj, dayDate),
+      };
+    });
+  }
+
+  function examSubject(label) {
+    if (label.includes('Physics'))       return 'physics';
+    if (label.includes('Further Maths')) return 'fm';
+    if (label.includes('Maths'))         return 'maths';
+    if (label.includes('Computer'))      return 'cs';
+    return 'cs';
+  }
+
+  // Deterministically rotate activities so each day shows different ones
+  // Returns 3 tasks spread evenly across the pool
+  function pickActivities(subj, d) {
+    const pool = revisionMethods[subj];
+    const seed = d.getDate() + d.getMonth() * 31 + d.getFullYear();
+    const start = seed % pool.length;
+    const step = Math.floor(pool.length / 3) || 1;
+    return [
+      pool[start % pool.length],
+      pool[(start + step) % pool.length],
+      pool[(start + step * 2) % pool.length],
+    ];
+  }
+
+  function subjLabel(s) {
+    return { physics:'Physics', maths:'Maths', fm:'Further Maths', cs:'Computer Science' }[s];
+  }
+  function subjTagClass(s) {
+    return { physics:'tag-physics', maths:'tag-maths', fm:'tag-fm', cs:'tag-cs' }[s];
+  }
+  function subjColor(s) {
+    return { physics:'var(--physics)', maths:'var(--maths)', fm:'var(--fm)', cs:'var(--cs)' }[s];
+  }
+
+  // ── Countdown strip ──
+  const now = new Date();
+  const upcoming = exams.filter(e => e.date > now).slice(0, 3);
+  const strip = document.getElementById('countdowns');
+
+  upcoming.forEach((e, i) => {
+    const diff = Math.ceil((e.date - now) / (1000*60*60*24));
+    const card = document.createElement('div');
+    card.className = 'countdown-card' + (i===0 ? ' next' : '');
+    card.innerHTML = `
+      <div class="days" style="color:${e.color}">${diff}</div>
+      <div class="cd-label">days away</div>
+      <div class="cd-name">${e.label}</div>
+      ${i===0 ? `<div class="badge badge-next" style="background:rgba(0,0,0,0.3);color:${e.color};border-color:${e.color}40">Next up</div>` : ''}
+    `;
+    strip.appendChild(card);
+  });
+
+  if (upcoming.length === 0) {
+    strip.innerHTML = '<p style="color:var(--muted);font-family:DM Mono,monospace;font-size:12px">All exams completed 🎉</p>';
+  }
+
+  // ── Revision planner ──
+  const STORAGE_KEY = 'revision_done_v2';
+  const HOURS_PER_DAY = 2;
+  const examDateSet = new Set(exams.map(e => e.key));
+  const lastExam = new Date(2026, 4, 7);
+  lastExam.setHours(23,59,59);
+
+  function dateKey(d) {
+    // local date string yyyy-mm-dd
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${dd}`;
+  }
+
+  let doneDays = {};
+  try { doneDays = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+  function saveDone() {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(doneDays)); } catch(e) {}
+  }
+
+  const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MONTHS   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function buildRevisionGrid() {
+    const grid = document.getElementById('revision-grid');
+    grid.innerHTML = '';
+
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const days = [];
+    let cur = new Date(today);
+    while (cur <= lastExam) { days.push(new Date(cur)); cur.setDate(cur.getDate()+1); }
+
+    if (days.length === 0) {
+      grid.innerHTML = '<p style="color:var(--muted);font-family:DM Mono,monospace;font-size:13px;padding:16px 0">All exams done — great work! 🎉</p>';
+      return;
+    }
+
+    // Pre-compute revision days (non-exam days) for schedule building
+    const revisionDays = days.filter(d => !examDateSet.has(dateKey(d)));
+    // Reset schedule cache so it's rebuilt with current days
+    _schedule = null;
+
+    // Group into weeks (Mon-Sun)
+    const weeks = [];
+    let week = [];
+    days.forEach((d, i) => {
+      week.push(d);
+      if (d.getDay() === 0 || i === days.length - 1) { weeks.push([...week]); week = []; }
+    });
+
+    weeks.forEach((wDays, wi) => {
+      const wEnd   = wDays[wDays.length - 1];
+      const wLabel = `${wDays[0].getDate()} ${MONTHS[wDays[0].getMonth()]} — ${wEnd.getDate()} ${MONTHS[wEnd.getMonth()]}`;
+
+      const wGroup = document.createElement('div');
+      wGroup.className = 'week-group';
+      wGroup.innerHTML = `<div class="week-label">Week ${wi+1} · ${wLabel}</div>`;
+
+      const dayGrid = document.createElement('div');
+      dayGrid.className = 'day-grid';
+
+      wDays.forEach(d => {
+        const key     = dateKey(d);
+        const isToday = d.getTime() === today.getTime();
+        const isExam  = examDateSet.has(key);
+        const isDone  = !!doneDays[key];
+        const subjects = !isExam ? getSubjectsForDay(d, revisionDays) : [];
+
+        const examInfo = isExam ? exams.find(e => e.key === key) : null;
+
+        const card = document.createElement('div');
+        card.className = 'day-card'
+          + (isDone  ? ' done'     : '')
+          + (isExam  ? ' exam-day' : '')
+          + (isToday ? ' today'    : '');
+
+        // Build subjects block
+        let subjHTML = '';
+        if (!isExam && subjects.length > 0) {
+          subjHTML = subjects.map(s => `
+            <div class="dc-subject">
+              <span class="subject-tag ${subjTagClass(s.subj)}" style="margin-bottom:4px">${subjLabel(s.subj)}</span>
+              <div class="dc-activities">
+                ${s.activities.map(a => `<div class="dc-act">${a.icon} <span>${a.text}</span></div>`).join('')}
+              </div>
+            </div>
+          `).join('<div class="dc-subj-divider"></div>');
+        }
+
+        card.innerHTML = `
+          <div class="dc-top">
+            <div>
+              ${isToday ? '<div class="today-pill">Today</div>' : ''}
+              <div class="dc-date">${d.getDate()}</div>
+              <div class="dc-weekday">${WEEKDAYS[d.getDay()]} · ${MONTHS[d.getMonth()]}</div>
+            </div>
+            ${!isExam ? `
+            <div class="dc-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6l3 3 5-5" stroke="#0e0f14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>` : ''}
+          </div>
+          ${isExam
+            ? `<div class="dc-exam-label" style="color:${examInfo.color}">📋 ${examInfo.label}</div>`
+            : `<div class="dc-target ${isDone ? 'fulfilled' : ''}">${isDone ? '✓ 2h done' : '○ 2h target'}</div>
+               <div class="dc-subjects-wrap">${subjHTML}</div>`
+          }
+        `;
+
+        if (!isExam) {
+          card.addEventListener('click', () => {
+            doneDays[key] = !doneDays[key];
+            if (!doneDays[key]) delete doneDays[key];
+            saveDone(); buildRevisionGrid(); updateStats();
+          });
+        }
+
+        dayGrid.appendChild(card);
+      });
+
+      wGroup.appendChild(dayGrid);
+      grid.appendChild(wGroup);
+    });
+  }
+
+  function updateStats() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const cur2 = new Date(today);
+    const totalDays = [];
+    while (cur2 <= lastExam) {
+      const k = dateKey(cur2);
+      if (!examDateSet.has(k)) totalDays.push(k);
+      cur2.setDate(cur2.getDate()+1);
+    }
+    const done = totalDays.filter(k => doneDays[k]).length;
+    const left = totalDays.filter(k => !doneDays[k]).length;
+    const pct  = totalDays.length ? Math.round((done / totalDays.length) * 100) : 0;
+    document.getElementById('stat-done').textContent = done;
+    document.getElementById('stat-hours').textContent = (done * HOURS_PER_DAY) + 'h';
+    document.getElementById('stat-left').textContent  = left;
+    document.getElementById('prog-bar').style.width   = pct + '%';
+    document.getElementById('prog-pct').textContent   = pct + '%';
+  }
+
+  buildRevisionGrid();
+  updateStats();
+
+  const first = exams[0].date;
+  const daysToFirst = Math.ceil((first - now) / (1000*60*60*24));
+  const note = document.getElementById('days-note');
+  if (daysToFirst > 0) note.textContent = `// First exam in ${daysToFirst} days`;
+</script>
+
+</body>
+</html>
